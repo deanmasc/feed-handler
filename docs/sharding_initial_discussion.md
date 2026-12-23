@@ -1,6 +1,8 @@
-General Ideas
+Sharding General Ideas - 24/12/2026
 - The plan is to break the ITCH file down into groups of symbols, and then group the symbols into multicast channels. 
-- The amount of multicast channels should more or less be the amount of cores on the machine, sos that each group can send via multicast in parallel
+- The amount of multicast channels should more or less be the amount of cores on the machine, so that each group can send via multicast in parallel
 - On the feed handler side the amount of channel/multicast threads should also be the rough amount of cores on the machine, so all groups can be listened to and processed in parallel
 - A clear issue to note here is that when running this locally the exchange and the feed handler are running on the same machine and therefore they are sharing cores, as this would not be the case in the real world, benchmarking will assume the data the feed handler would've got is already loaded, so the contention for cores is not a factor.
 - In terms of how to benchmark this as a before and after, I guess the main one would be wall clock time for ITCH file to be fully processed, overall throughput (msg/sec), packets/messages dropped etc.
+- Regarding the grouping and partitioning of the original ITCH file, this will stay as part of the exchange process and be run at the start, as opposed to be a separate script/process which is run once before and potentially reused, and then passed into the exchange proc via param. The reason this is because having the grouping criteria decided on the exchange machine is important because it depends on number of cores etc. Also there will be an added option in the exchange proc to use existing ITCH files grouping by giving the directory
+- Regarding the syncronisation of the order book and any potential readers, this is not currently and issue and won't be after this extension therefore there will be no synchronisation handling to manage other readers of the order book so there won't be any concurrency issues such as reading partially written or stale data.
